@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI/ML Mastery System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3f;
+    --accent: #7c5cfc;
+    --accent2: #00d4aa;
+    --accent3: #ff6b6b;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --gold: #f5c842;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #0a0a0f 0%, #1a0a2e 50%, #0a0f1a 100%);
+    padding: 48px 24px 40px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 400px; height: 200px;
+    background: radial-gradient(ellipse, rgba(124,92,252,0.25) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(124,92,252,0.15);
+    border: 1px solid rgba(124,92,252,0.4);
+    color: #a78bfa;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .header h1 {
+    font-size: clamp(26px, 6vw, 42px);
+    font-weight: 700;
+    background: linear-gradient(135deg, #fff 30%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 420px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .selector-section {
+    padding: 32px 20px 24px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .selector-label {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .skill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .skill-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-family: 'Space Grotesk', sans-serif;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    line-height: 1.4;
+  }
+  .skill-btn:hover { border-color: var(--accent); color: #a78bfa; }
+  .skill-btn.active {
+    background: rgba(124,92,252,0.15);
+    border-color: var(--accent);
+    color: #c4b5fd;
+    font-weight: 600;
+  }
+  .skill-btn .emoji { display: block; font-size: 20px; margin-bottom: 4px; }
+
+  #roadmap {
+    display: none;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+  #roadmap.visible { display: block; }
+
+  .skill-title-bar {
+    background: linear-gradient(135deg, rgba(124,92,252,0.12), rgba(0,212,170,0.08));
+    border: 1px solid rgba(124,92,252,0.3);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .skill-title-bar .big-emoji { font-size: 36px; }
+  .skill-title-bar h2 { font-size: 20px; font-weight: 700; }
+  .skill-title-bar p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .stage {
+    margin-bottom: 16px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: border-color 0.2s;
+  }
+  .stage:hover { border-color: rgba(124,92,252,0.4); }
+
+  .stage-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .stage-num {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    flex-shrink: 0;
+  }
+  .stage-1 .stage-num { background: rgba(124,92,252,0.2); color: #a78bfa; }
+  .stage-2 .stage-num { background: rgba(0,212,170,0.15); color: #00d4aa; }
+  .stage-3 .stage-num { background: rgba(245,200,66,0.15); color: var(--gold); }
+  .stage-4 .stage-num { background: rgba(255,107,107,0.15); color: #ff6b6b; }
+  .stage-5 .stage-num { background: rgba(236,72,153,0.15); color: #f472b6; }
+
+  .stage-meta { flex: 1; }
+  .stage-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .stage-tag { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .stage-toggle {
+    color: var(--muted);
+    font-size: 18px;
+    transition: transform 0.25s;
+  }
+  .stage.open .stage-toggle { transform: rotate(90deg); }
+
+  .stage-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .stage.open .stage-body { display: block; }
+
+  .outcome-box {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 16px 0 14px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #c4c4d4;
+  }
+  .outcome-box strong { color: var(--accent2); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; display: block; margin-bottom: 6px; font-family: 'JetBrains Mono', monospace; }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin: 14px 0 8px;
+  }
+
+  .topic-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .topic-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: #c4c4d4;
+    line-height: 1.5;
+  }
+  .topic-list li::before {
+    content: '▸';
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .benchmark-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .benchmark-item {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #c4c4d4;
+    border-left: 3px solid var(--accent);
+    line-height: 1.5;
+  }
+  .stage-2 .benchmark-item { border-left-color: var(--accent2); }
+  .stage-3 .benchmark-item { border-left-color: var(--gold); }
+  .stage-4 .benchmark-item { border-left-color: var(--accent3); }
+  .stage-5 .benchmark-item { border-left-color: #f472b6; }
+
+  .time-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 14px;
+    background: rgba(124,92,252,0.1);
+    color: #a78bfa;
+    border: 1px solid rgba(124,92,252,0.25);
+  }
+
+  .progress-bar-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+  }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .progress-top span { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .progress-top strong { font-size: 13px; color: var(--accent2); }
+  .bar-track {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">Top 1% Mastery Framework</div>
+  <h1>AI/ML Mastery<br>System</h1>
+  <p>Beginner → Expert ka complete roadmap. Apni skill choose karo.</p>
+</div>
+
+<div class="selector-section">
+  <div class="selector-label">→ Apni AI/ML skill select karo</div>
+  <div class="skill-grid" id="skillGrid">
+    <button class="skill-btn" data-skill="ml"><span class="emoji">🤖</span>Machine Learning</button>
+    <button class="skill-btn" data-skill="dl"><span class="emoji">🧠</span>Deep Learning</button>
+    <button class="skill-btn" data-skill="nlp"><span class="emoji">💬</span>NLP / LLMs</button>
+    <button class="skill-btn" data-skill="cv"><span class="emoji">👁️</span>Computer Vision</button>
+    <button class="skill-btn" data-skill="mlops"><span class="emoji">⚙️</span>MLOps</button>
+    <button class="skill-btn" data-skill="prompt"><span class="emoji">✨</span>Prompt Engineering</button>
+    <button class="skill-btn" data-skill="ds"><span class="emoji">📊</span>Data Science</button>
+    <button class="skill-btn" data-skill="rl"><span class="emoji">🎮</span>Reinforcement Learning</button>
+    <button class="skill-btn" data-skill="strategy"><span class="emoji">🎯</span>AI Strategy (Business)</button>
+  </div>
+</div>
+
+<div id="roadmap">
+  <div id="skillTitleBar" class="skill-title-bar">
+    <span class="big-emoji" id="skillEmoji"></span>
+    <div>
+      <h2 id="skillNameTitle"></h2>
+      <p id="skillDesc"></p>
+    </div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-top">
+      <span>Overall Progress</span>
+      <strong id="progressText">0 / 5 Stages</strong>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+  </div>
+
+  <div id="stagesContainer"></div>
+</div>
+
+<div class="footer-note">Built for Abhishek · AI/ML Strategist Pathway · 2026</div>
+
+<script>
+const SKILLS = {
+  ml: {
+    name: "Machine Learning",
+    emoji: "🤖",
+    desc: "Algorithms, models, aur predictions — AI ka core engine",
+    stages: [
+      {
+        name: "Foundation Builder",
+        tag: "Absolute Beginner → Aware",
+        time: "4–6 weeks",
+        outcome: "Tum samajhte ho ML kya hai, kaise kaam karta hai, aur industry mein kahan use hota hai. Tum pehla dataset explore kar sakte ho.",
+        principles: ["Supervised vs Unsupervised vs Reinforcement learning", "Data quality = model quality", "No free lunch theorem — koi perfect algorithm nahi hota", "Overfitting vs Underfitting ka intuition"],
+        topics: ["Python basics (NumPy, Pandas, Matplotlib)", "Statistics: mean, variance, distributions, correlation", "Linear Algebra: vectors, matrices (basic)", "Kaggle titanic dataset explore karna", "Sklearn library ka intro"],
+        benchmarks: ["Ek CSV dataset load karke clean kar sako", "Correlation heatmap banana", "Decision Tree model train kar sako", "Accuracy aur confusion matrix samajhna"]
+      },
+      {
+        name: "Core Algorithms",
+        tag: "Aware → Practitioner",
+        time: "8–10 weeks",
+        outcome: "Tum 10+ ML algorithms implement kar sakte ho aur kisi bhi structured data problem par appropriate model choose kar sakte ho.",
+        principles: ["Bias-Variance tradeoff ko deeply samajhna", "Feature engineering > model selection", "Cross-validation is non-negotiable", "Always establish a baseline model first"],
+        topics: ["Linear/Logistic Regression (math samjho)", "Decision Trees, Random Forest, XGBoost", "KNN, SVM, Naive Bayes", "Clustering: K-Means, DBSCAN", "Feature selection techniques", "Hyperparameter tuning (GridSearch, Optuna)"],
+        benchmarks: ["Kaggle competition mein Top 30% aana", "2 real projects GitHub par", "Model comparison experiment karna", "Feature importance explain karna"]
+      },
+      {
+        name: "Pipeline Engineer",
+        tag: "Practitioner → Proficient",
+        time: "10–12 weeks",
+        outcome: "Tum end-to-end ML pipeline build kar sakte ho — data ingestion se model serving tak. Production-level thinking aata hai.",
+        principles: ["Reproducibility is a feature, not a bonus", "Data leakage ek silent killer hai", "Model versioning = code versioning", "Monitoring is part of ML, not after ML"],
+        topics: ["Scikit-learn Pipelines", "MLflow / Weights & Biases", "Time-series ML (ARIMA, Prophet)", "Imbalanced data techniques (SMOTE, class weights)", "Ensemble methods (Stacking, Blending)", "SQL for feature engineering"],
+        benchmarks: ["MLflow se experiment tracking karna", "Pipeline object banao jo train-test split leak na kare", "Imbalanced fraud dataset handle karna", "3 projects with README + documentation"]
+      },
+      {
+        name: "Expert Practitioner",
+        tag: "Proficient → Expert",
+        time: "12–16 weeks",
+        outcome: "Tum industry-grade ML systems design karte ho. Tum junior teams guide kar sakte ho aur stakeholders ko model decisions explain kar sakte ho.",
+        principles: ["Interpretability often beats accuracy in enterprise", "Fairness & bias auditing is mandatory", "Cost-sensitive learning for real-world ROI", "Always question the business metric, not just ML metric"],
+        topics: ["SHAP, LIME (Explainability)", "A/B testing for ML models", "Causal ML basics", "AutoML (AutoGluon, H2O)", "Bayesian Optimization", "ML system design (interview-level)"],
+        benchmarks: ["SHAP waterfall plot se model explain karna", "A/B test design karna", "System design: Recommendation engine ka architecture", "Research paper implement karna"]
+      },
+      {
+        name: "Strategic Authority",
+        tag: "Expert → Top 1%",
+        time: "Ongoing",
+        outcome: "Tum ML strategy define karte ho organizations ke liye. Research contribute karte ho, frameworks banate ho, aur industry discourse shape karte ho.",
+        principles: ["Build vs Buy decisions = strategic thinking", "ROI framing: every model has a business cost", "MLOps maturity drives enterprise ML success", "Publish, teach, mentor — yahi top 1% ka path hai"],
+        topics: ["ML product strategy (build-measure-learn)", "Research reading & implementation (ArXiv)", "Open source contribution", "Technical writing / blogging", "Speaking at meetups / conferences", "Mentoring others"],
+        benchmarks: ["1 research paper read + blog post likhna per month", "GitHub stars aana apne project par", "Company ya team ke liye ML roadmap banana", "Kaggle Expert / Master badge"]
+      }
+    ]
+  },
+  dl: {
+    name: "Deep Learning",
+    emoji: "🧠",
+    desc: "Neural networks, CNN, RNN, Transformers ka core",
+    stages: [
+      { name: "Neural Network Foundation", tag: "Absolute Beginner → Aware", time: "4–6 weeks", outcome: "Tum samajhte ho neural networks kaise kaam karte hain.", principles: ["Neurons are simple math", "Backpropagation is chain rule", "Activation adds non-linearity"], topics: ["Python + NumPy", "Activation functions", "Backpropagation", "TensorFlow/Keras"], benchmarks: ["NumPy se neural network", "MNIST classification"] },
+      { name: "CNN & Image Models", tag: "Aware → Practitioner", time: "6–8 weeks", outcome: "Tum image recognition models build kar sakte ho.", principles: ["Convolution extracts features", "Transfer learning = free expertise"], topics: ["CNN architecture", "Transfer learning", "Data augmentation"], benchmarks: ["Custom image classifier", "Transfer learning 95%+"] },
+      { name: "RNN & Sequence Models", tag: "Practitioner → Proficient", time: "8–10 weeks", outcome: "Tum sequence data handle kar sakte ho.", principles: ["Sequences have temporal order", "LSTM solves vanishing gradient"], topics: ["RNN", "LSTM & GRU", "Word embeddings"], benchmarks: ["Text generator", "Stock forecasting"] },
+      { name: "Transformers & Advanced DL", tag: "Proficient → Expert", time: "10–14 weeks", outcome: "Tum Transformer architecture samajhte ho.", principles: ["Attention is all you need", "Pre-trained = free knowledge"], topics: ["Transformer", "BERT, GPT", "Hugging Face"], benchmarks: ["BERT fine-tune", "Custom text generation"] },
+      { name: "DL Researcher & Architect", tag: "Expert → Top 1%", time: "Ongoing", outcome: "Tum novel DL architectures design karte ho.", principles: ["Novelty = deep fundamentals", "Paper + implementation = research"], topics: ["Advanced architectures", "Research papers", "Distributed training"], benchmarks: ["Research paper implement", "Multi-GPU training"] }
+    ]
+  },
+  nlp: {
+    name: "NLP / LLMs",
+    emoji: "💬",
+    desc: "Language models, chatbots, RAG — AI ka sabse hot domain 2024-26",
+    stages: [
+      {
+        name: "Language Fundamentals",
+        tag: "Absolute Beginner → Aware",
+        time: "3–5 weeks",
+        outcome: "Tum samajhte ho computers text ko kaise 'padhte' hain.",
+        principles: ["Text is unstructured", "Tokenization is gateway", "Context matters more"],
+        topics: ["Python string", "NLTK basics", "TF-IDF", "Sentiment analysis"],
+        benchmarks: ["Text tokenize", "TF-IDF matrix", "Sentiment classifier"]
+      },
+      {
+        name: "Embeddings & Classic NLP",
+        tag: "Aware → Practitioner",
+        time: "6–8 weeks",
+        outcome: "Tum word embeddings use karte ho.",
+        principles: ["Dense > sparse for semantics", "Pre-trained = free"],
+        topics: ["Word2Vec", "Sentence-BERT", "Hugging Face", "NER"],
+        benchmarks: ["Semantic search", "NER run", "Classifier fine-tune"]
+      },
+      {
+        name: "Transformers & LLMs",
+        tag: "Practitioner → Proficient",
+        time: "10–14 weeks",
+        outcome: "Tum BERT, GPT samajhte ho.",
+        principles: ["Attention all you need", "RAG > fine-tuning"],
+        topics: ["Transformer", "BERT/GPT", "LangChain", "RAG", "Vector DB"],
+        benchmarks: ["RAG chatbot", "LangChain chain", "Embedding search"]
+      },
+      {
+        name: "LLM Engineering",
+        tag: "Proficient → Expert",
+        time: "12–16 weeks",
+        outcome: "Tum production LLM apps build karte ho.",
+        principles: ["Evaluation > building", "LoRA = fine-tuning"],
+        topics: ["LoRA", "LLM eval", "LangGraph", "Function calling"],
+        benchmarks: ["Fine-tune LLaMA", "RAG eval", "Multi-agent"]
+      },
+      {
+        name: "LLM Strategist",
+        tag: "Expert → Top 1%",
+        time: "Ongoing",
+        outcome: "Tum enterprise LLM strategy define karte ho.",
+        principles: ["LLMs probabilistic", "Governance mandatory"],
+        topics: ["Cost opt", "AI governance", "LLMOps"],
+        benchmarks: ["Selection framework", "50% cost reduce"]
+      }
+    ]
+  },
+  cv: {
+    name: "Computer Vision",
+    emoji: "👁️",
+    desc: "Image recognition, object detection, video AI",
+    stages: [
+      { name: "Vision Foundation", tag: "Beginner → Aware", time: "4–5 weeks", outcome: "Tum images ko digital data samajhte ho.", principles: ["Images = pixel arrays", "Color spaces matter"], topics: ["OpenCV", "Color conversion", "Filtering"], benchmarks: ["Edge detection", "Grayscale"] },
+      { name: "CNN for Vision", tag: "Aware → Practitioner", time: "6–8 weeks", outcome: "Tum image classification build kar sakte ho.", principles: ["Conv = features", "Transfer = powerful"], topics: ["CNN", "ResNet", "Augmentation"], benchmarks: ["Image classifier 90%+"] },
+      { name: "Object Detection", tag: "Practitioner → Proficient", time: "8–10 weeks", outcome: "Tum objects detect kar sakte ho.", principles: ["Detection = class + location"], topics: ["YOLO", "Mask R-CNN"], benchmarks: ["Custom detector", "Real-time"] },
+      { name: "Advanced Vision", tag: "Proficient → Expert", time: "10–12 weeks", outcome: "Tum ViT, CLIP samajhte ho.", principles: ["Transformers on images"], topics: ["ViT", "CLIP", "Self-supervised"], benchmarks: ["ViT fine-tune", "CLIP zero-shot"] },
+      { name: "Vision Leader", tag: "Expert → Top 1%", time: "Ongoing", outcome: "Tum production vision systems design.", principles: ["Accuracy + speed + cost"], topics: ["Edge vision", "Quantization"], benchmarks: ["Mobile deploy", "50ms latency"] }
+    ]
+  },
+  mlops: {
+    name: "MLOps",
+    emoji: "⚙️",
+    desc: "ML models ko production mein le jaana",
+    stages: [
+      { name: "MLOps Fundamentals", tag: "Beginner → Aware", time: "4–5 weeks", outcome: "Tum ML production samajhte ho.", principles: ["Production ≠ research"], topics: ["ML lifecycle", "Git", "Docker", "FastAPI"], benchmarks: ["API deploy", "Docker build"] },
+      { name: "Pipeline & Tracking", tag: "Aware → Practitioner", time: "6–8 weeks", outcome: "Tum reproducible pipelines build.", principles: ["Pipelines = reproducible"], topics: ["MLflow", "DVC", "Airflow"], benchmarks: ["Experiment track", "Data version"] },
+      { name: "Deployment & Scaling", tag: "Practitioner → Proficient", time: "8–10 weeks", outcome: "Tum production deploy aur scale.", principles: ["Scaling = architecture"], topics: ["Kubernetes", "Quantization", "ONNX"], benchmarks: ["K8s deploy", "Load test"] },
+      { name: "Monitoring", tag: "Proficient → Expert", time: "10–12 weeks", outcome: "Tum production monitor kar sakte ho.", principles: ["Models degrade = drift"], topics: ["Drift detection", "CloudWatch"], benchmarks: ["Drift system", "Dashboard"] },
+      { name: "MLOps Architect", tag: "Expert → Top 1%", time: "Ongoing", outcome: "Tum enterprise MLOps design.", principles: ["Maturity = success"], topics: ["Platform arch", "Strategy"], benchmarks: ["Enterprise platform", "Training"] }
+    ]
+  },
+  prompt: {
+    name: "Prompt Engineering",
+    emoji: "✨",
+    desc: "LLMs se best output — fastest ROI skill",
+    stages: [
+      { name: "Prompt Basics", tag: "Beginner → Aware", time: "1–2 weeks", outcome: "Tum clear instructions likh sakte ho.", principles: ["Clarity > cleverness"], topics: ["Zero-shot", "Few-shot", "Role prompting"], benchmarks: ["Zero-shot compare", "System prompt"] },
+      { name: "Advanced Techniques", tag: "Aware → Practitioner", time: "3–5 weeks", outcome: "Tum complex reasoning handle.", principles: ["Reasoning = elicited"], topics: ["CoT", "Tree of Thoughts", "ReAct"], benchmarks: ["CoT math", "JSON extract"] },
+      { name: "System Design", tag: "Practitioner → Proficient", time: "4–6 weeks", outcome: "Tum prompt systems design.", principles: ["Prompt = product"], topics: ["A/B testing", "DSPy"], benchmarks: ["A/B test", "DSPy opt"] },
+      { name: "Enterprise Systems", tag: "Proficient → Expert", time: "6–8 weeks", outcome: "Tum enterprise prompt build.", principles: ["Prompt = code"], topics: ["PromptLayer", "LLMOps"], benchmarks: ["Library 20+", "40% cost reduce"] },
+      { name: "Prompt Strategist", tag: "Expert → Top 1%", time: "Ongoing", outcome: "Tum organizations ko roadmap dete ho.", principles: ["Moat = systematized"], topics: ["Training", "Writing"], benchmarks: ["Team training", "Monthly blog"] }
+    ]
+  },
+  ds: {
+    name: "Data Science",
+    emoji: "📊",
+    desc: "Data se insights — AI career foundation",
+    stages: [
+      { name: "Data Fundamentals", tag: "Beginner → Aware", time: "4–5 weeks", outcome: "Tum data types aur stats confident.", principles: ["Data > model"], topics: ["Pandas", "EDA", "Statistics"], benchmarks: ["EDA report", "Outlier detection"] },
+      { name: "Statistical Analysis", tag: "Aware → Practitioner", time: "6–8 weeks", outcome: "Tum statistical tests interpret.", principles: ["Correlation ≠ causation"], topics: ["Hypothesis test", "A/B testing"], benchmarks: ["A/B test", "Significance"] },
+      { name: "Advanced Analytics", tag: "Practitioner → Proficient", time: "8–10 weeks", outcome: "Tum cohort aur forecasting.", principles: ["SQL = non-negotiable"], topics: ["SQL", "Cohort", "Forecasting"], benchmarks: ["SQL window", "Churn cohort"] },
+      { name: "DS Workflows", tag: "Proficient → Expert", time: "10–12 weeks", outcome: "Tum reproducible workflows.", principles: ["Reproducibility = pro"], topics: ["dbt", "DVC"], benchmarks: ["Pipeline", "Auto report"] },
+      { name: "DS Leader", tag: "Expert → Top 1%", time: "Ongoing", outcome: "Tum data strategy build.", principles: ["Data = product"], topics: ["Data mesh", "Strategy"], benchmarks: ["Strategy doc", "OKRs"] }
+    ]
+  },
+  rl: {
+    name: "Reinforcement Learning",
+    emoji: "🎮",
+    desc: "Agents jo environment se seekhte hain",
+    stages: [
+      { name: "RL Foundation", tag: "Beginner → Aware", time: "4–5 weeks", outcome: "Tum RL concepts samajhte ho.", principles: ["RL = trial + error"], topics: ["Agent", "Reward", "Q-learning"], benchmarks: ["GridWorld", "Reward plot"] },
+      { name: "Classic Algorithms", tag: "Aware → Practitioner", time: "6–8 weeks", outcome: "Tum DQN, PPO implement.", principles: ["Q = value"], topics: ["DQN", "PPO", "A3C"], benchmarks: ["DQN CartPole", "PPO custom"] },
+      { name: "Advanced RL", tag: "Practitioner → Proficient", time: "8–10 weeks", outcome: "Tum complex RL problems.", principles: ["Multi-agent = competitive"], topics: ["Multi-agent", "RLHF"], benchmarks: ["Multi-agent", "RLHF"] },
+      { name: "RL Researcher", tag: "Proficient → Expert", time: "10–14 weeks", outcome: "Tum novel RL research.", principles: ["Novelty = fundamentals"], topics: ["SAC", "Safe RL"], benchmarks: ["Novel algo", "Paper"] },
+      { name: "RL Architect", tag: "Expert → Top 1%", time: "Ongoing", outcome: "Tum enterprise RL systems.", principles: ["Safety + performance"], topics: ["Robotics", "RL MLOps"], benchmarks: ["Robotics", "Production"] }
+    ]
+  },
+  strategy: {
+    name: "AI Strategy (Business)",
+    emoji: "🎯",
+    desc: "AI ko business value — Abhishek ka end goal",
+    stages: [
+      {
+        name: "AI Literacy",
+        tag: "Beginner → Aware",
+        time: "3–4 weeks",
+        outcome: "Tum confidently AI explain kar sakte ho business leaders ke saath.",
+        principles: ["AI = tool, not magic", "Data = asset"],
+        topics: ["AI/ML/DL diff", "Use cases", "Limitations"],
+        benchmarks: ["Non-tech ko explain", "5 use cases"]
+      },
+      {
+        name: "Business Case Building",
+        tag: "Aware → Practitioner",
+        time: "6–8 weeks",
+        outcome: "Tum ROI models aur build-vs-buy analysis.",
+        principles: ["Problem > technology"],
+        topics: ["ROI", "Build vs Buy", "MVP"],
+        benchmarks: ["ROI Excel", "Build-Buy analysis"]
+      },
+      {
+        name: "AI Roadmap Design",
+        tag: "Practitioner → Proficient",
+        time: "8–10 weeks",
+        outcome: "Tum 12-24 month AI roadmaps design.",
+        principles: ["Roadmap = strategy + seq"],
+        topics: ["Frameworks", "Governance"],
+        benchmarks: ["12-month roadmap", "Policy"]
+      },
+      {
+        name: "AI Product Strategy",
+        tag: "Proficient → Expert",
+        time: "10–12 weeks",
+        outcome: "Tum AI products strategy define.",
+        principles: ["Data moat > model moat"],
+        topics: ["Product frames", "Pricing"],
+        benchmarks: ["Strategy doc", "Pricing"]
+      },
+      {
+        name: "AI Strategist",
+        tag: "Expert → Authority",
+        time: "Ongoing",
+        outcome: "Tum organizations ko AI transformation lead.",
+        principles: ["Influence > execution"],
+        topics: ["Board present", "Advisory"],
+        benchmarks: ["C-suite present", "Monthly newsletter"]
+      }
+    ]
+  }
+};
+
+['cv','dl','mlops','rl'].forEach(k => { 
+  if(!SKILLS[k]) SKILLS[k] = JSON.parse(JSON.stringify(SKILLS.ml)); 
+});
+SKILLS.cv.name = "Computer Vision"; SKILLS.cv.emoji = "👁️"; SKILLS.cv.desc = "Image recognition, object detection, video AI";
+SKILLS.dl.name = "Deep Learning"; SKILLS.dl.emoji = "🧠"; SKILLS.dl.desc = "Neural networks, CNN, RNN, Transformers ka core";
+SKILLS.mlops.name = "MLOps"; SKILLS.mlops.emoji = "⚙️"; SKILLS.mlops.desc = "ML models ko production mein le jaana aur maintain karna";
+SKILLS.rl.name = "Reinforcement Learning"; SKILLS.rl.emoji = "🎮"; SKILLS.rl.desc = "Agents jo environment se seekhte hain — robotics, games, LLMs";
+
+let openStages = new Set();
+let currentSkill = null;
+
+document.querySelectorAll('.skill-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.skill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    loadSkill(btn.dataset.skill);
+  });
+});
+
+function loadSkill(key) {
+  currentSkill = key;
+  openStages = new Set();
+  const skill = SKILLS[key];
+  if (!skill) return;
+
+  document.getElementById('skillEmoji').textContent = skill.emoji;
+  document.getElementById('skillNameTitle').textContent = skill.name;
+  document.getElementById('skillDesc').textContent = skill.desc;
+
+  const container = document.getElementById('stagesContainer');
+  container.innerHTML = '';
+
+  skill.stages.forEach((stage, i) => {
+    const stageEl = document.createElement('div');
+    stageEl.className = `stage stage-${i+1}`;
+    stageEl.id = `stage-${i}`;
+
+    stageEl.innerHTML = `
+      <div class="stage-header" onclick="toggleStage(${i})">
+        <div class="stage-num">0${i+1}</div>
+        <div class="stage-meta">
+          <div class="stage-name">${stage.name}</div>
+          <div class="stage-tag">${stage.tag}</div>
+        </div>
+        <div class="stage-toggle">›</div>
+      </div>
+      <div class="stage-body">
+        <div class="outcome-box">
+          <strong>Stage Outcome</strong>
+          ${stage.outcome}
+        </div>
+        <div class="section-label">Core Principles</div>
+        <ul class="topic-list">
+          ${stage.principles.map(p => `<li>${p}</li>`).join('')}
+        </ul>
+        <div class="section-label" style="margin-top:16px">What You'll Learn</div>
+        <ul class="topic-list">
+          ${stage.topics.map(t => `<li>${t}</li>`).join('')}
+        </ul>
+        <div class="section-label" style="margin-top:16px">Skill Benchmarks</div>
+        <div class="benchmark-grid">
+          ${stage.benchmarks.map(b => `<div class="benchmark-item">✓ ${b}</div>`).join('')}
+        </div>
+        <div class="time-pill">⏱ Estimated: ${stage.time}</div>
+      </div>
+    `;
+    container.appendChild(stageEl);
+  });
+
+  const roadmap = document.getElementById('roadmap');
+  roadmap.classList.add('visible');
+  roadmap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  updateProgress();
+}
+
+function toggleStage(i) {
+  const el = document.getElementById(`stage-${i}`);
+  el.classList.toggle('open');
+  if (openStages.has(i)) openStages.delete(i);
+  else openStages.add(i);
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = 5;
+  const done = openStages.size;
+  document.getElementById('progressText').textContent = `${done} / ${total} Stages Explored`;
+  document.getElementById('barFill').style.width = `${(done/total)*100}%`;
+}
+</script>
+</body>
+</html>
